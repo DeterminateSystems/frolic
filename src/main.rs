@@ -49,6 +49,10 @@ enum Cmd {
         #[arg(short, long)]
         build: bool,
     },
+    Refresh {
+        #[arg(short, long)]
+        path: PathBuf,
+    },
     /// Show registered repos and the freshness of their caches.
     Status,
     /// Internal: used by use_frolic. Registers the repo and prints the
@@ -62,11 +66,16 @@ fn main() -> Result<()> {
     match cli.cmd {
         Cmd::Build { path, force } => {
             build::build(&path, force)?;
+            Ok(())
         }
-        Cmd::Daemon => daemon::run()?,
-        Cmd::Register { path, build } => register::run(&path, build)?,
-        Cmd::Status => status::run()?,
-        Cmd::Envrc { path } => envrc::run(&path)?,
+        Cmd::Daemon => daemon::run(),
+        Cmd::Refresh { path } => {
+            build::build(&path, true)?;
+            eprintln!("frolic: cache refreshed; press Enter to load new env");
+            Ok(())
+        }
+        Cmd::Register { path, build } => register::run(&path, build),
+        Cmd::Status => status::run(),
+        Cmd::Envrc { path } => envrc::run(&path),
     }
-    Ok(())
 }
