@@ -50,7 +50,7 @@ enum Cmd {
         build: bool,
     },
     Refresh {
-        #[arg(short, long)]
+        #[arg(short, long, default_value = ".")]
         path: PathBuf,
     },
     /// Show registered repos and the freshness of their caches.
@@ -58,7 +58,10 @@ enum Cmd {
     /// Internal: used by use_frolic. Registers the repo and prints the
     /// cache path on stdout, or exits 1 if no cache exists yet.
     #[command(hide = true)]
-    Envrc { path: PathBuf },
+    Envrc {
+        #[arg(default_value = ".")]
+        path: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
