@@ -58,7 +58,7 @@ enum Cmd {
     /// Internal: used by use_frolic. Registers the repo and prints the
     /// cache path on stdout, or exits 1 if no cache exists yet.
     #[command(hide = true)]
-    Envrc {
+    Load {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
@@ -79,6 +79,6 @@ fn main() -> Result<()> {
         }
         Cmd::Register { path, build } => register::run(&path, build),
         Cmd::Status => status::run(),
-        Cmd::Envrc { path } => envrc::run(&path),
+        Cmd::Load { path } => envrc::run(&path),
     }
 }
