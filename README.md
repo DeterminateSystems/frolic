@@ -24,6 +24,7 @@ use frolic
 ```
 
 With this directive in place, any time you `cd` into the flake's directory, direnv runs the materialized Bash script for the dev shell without Nix needing to evaluate anything, analogous to [resolved store paths][resolved-store-paths] in [FlakeHub Cache][cache] but applied to your local dev shells.
+All of it is backed by a single JSON file at `${XDG_STATE_HOME}/frolic/index.json`.
 
 You can also use Frolic to "pre-warm" a directory using the `build` command:
 
@@ -39,7 +40,7 @@ Another option is to run the Frolic daemon, which keeps a registry of all known 
 frolic daemon
 ```
 
-With the daemon running, Bash scripts for dev shells are automatically materialized.
+With the daemon running, Bash scripts for dev shells are automatically materialized and indexed.
 Flakes are automatically registered when you apply a `use frolic` directive or run `frolic build`.
 
 If you ever need to force-rebuild/index a Bash script:
@@ -47,7 +48,6 @@ If you ever need to force-rebuild/index a Bash script:
 ```shell
 frolic refresh /path/to/flake
 ```
-
 
 ## Limitations
 
