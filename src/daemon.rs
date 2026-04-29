@@ -1,8 +1,8 @@
 //! Long-running file-watcher daemon.
 //!
-//! Reads the registry on startup and on SIGHUP, watches each repo's flake.nix
-//! and flake.lock, and rebuilds (in the foreground; one repo at a time) when
-//! they change. SIGTERM/SIGINT exit cleanly.
+//! Reads the registry on startup and watches each repo's flake.nix and
+//! flake.lock on SIGHUP and rebuilds in the foreground when they change.
+//! SIGTERM and SIGINT exit cleanly.
 
 use anyhow::Result;
 use notify::{RecommendedWatcher, RecursiveMode};
@@ -39,10 +39,16 @@ pub fn run() -> Result<()> {
 
     let mut watched: HashSet<PathBuf> = HashSet::new();
     sync_repos(&mut debouncer, &mut watched)?;
+
+    let num_watched = watched.len();
+    let num_repos = registry::read()?.len();
+
     eprintln!(
-        "frolicd: watching {} flake file(s) across {} repo(s)",
-        watched.len(),
-        registry::read()?.len()
+        "frolicd: watching {} flake {} across {} {}",
+        num_watched,
+        if num_watched > 1 { "files" } else { "file" },
+        num_repos,
+        if num_repos > 1 { "repos" } else { "repo" },
     );
 
     for ev in rx {
@@ -107,7 +113,7 @@ fn sync_repos(
         watched.remove(&p);
     }
 
-    // Add watches for newly-registered repos and trigger an initial build
+    // Add watches for newly registered repos and trigger an initial build
     // if the cache is missing or stale.
     for repo in &repos {
         if !repo.exists() {
@@ -117,6 +123,8 @@ fn sync_repos(
             );
             continue;
         }
+
+        // MAYBE: make the file list configurable
         for name in &["flake.nix", "flake.lock"] {
             let p = repo.join(name);
             if p.exists() && !watched.contains(&p) {
