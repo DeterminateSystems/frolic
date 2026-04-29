@@ -1,5 +1,3 @@
-//! frolic — materialize Nix dev-shell scripts so direnv switches are instant.
-
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
@@ -16,7 +14,7 @@ mod status;
 #[command(
     name = "frolic",
     version,
-    about = "Materialize Nix dev-shell scripts for instant direnv switches"
+    about = "❄️⚡ Materialize Nix dev shell scripts for lightning-fast direnv switches"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -25,20 +23,18 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Build (or rebuild) the cached dev-shell script for a repo.
+    /// Build the cached dev shell script for a flake.
     Build {
-        /// Repo path (defaults to current directory).
+        /// Flake path (defaults to current directory).
         #[arg(default_value = ".")]
         path: PathBuf,
-        /// Rebuild even if the input hash already matches.
-        #[arg(short, long)]
-        force: bool,
     },
     /// Run the file-watcher daemon in the foreground.
     ///
     /// On Linux you typically want this under a systemd user unit; on macOS,
     /// a launchd agent. See the README for example unit files.
     Daemon,
+    /// Force-rebuild the cached dev-shell script, bypassing the hash check.
     Refresh {
         #[arg(short, long, default_value = ".")]
         path: PathBuf,
@@ -57,8 +53,8 @@ enum Cmd {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Build { path, force } => {
-            build::build(&path, force)?;
+        Cmd::Build { path } => {
+            build::build(&path, false)?;
             Ok(())
         }
         Cmd::Daemon => daemon::run(),
