@@ -1,4 +1,4 @@
-//! `frolic status` — show registered repos and whether their cache is fresh.
+//! `frolic status` shows registered repos and whether their cache is fresh.
 //!
 //! "fresh"   = cache exists and input hash matches current flake files.
 //! "stale"   = cache exists but flake files have changed; daemon has not caught up.

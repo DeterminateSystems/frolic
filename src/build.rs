@@ -1,8 +1,9 @@
-//! The `build` subcommand: invoke `nix print-dev-env`, write the bash script to
-//! the cache, register a GC root via `--profile`, and update the index.
+//! The `build` subcommand invokes `nix print-dev-env`, writes the resulting Bash
+//! script to the cache, registers a GC root via `--profile`, and updates the
+//! Frolic index.
 //!
-//! Cheap-key invalidation: we hash flake.nix + flake.lock and short-circuit if
-//! the hash matches what's already in the index. `--force` bypasses this.
+//! Cheap key invalidation: Frolic hash flake.nix + flake.lock and short-circuit if
+//! the hash matches what's already in the index. The `refresh` command bypasses this.
 
 use anyhow::{Context, Result, anyhow};
 use sha2::{Digest, Sha256};
@@ -14,10 +15,11 @@ use crate::index::{self, Entry};
 use crate::paths;
 use crate::registry;
 
-/// Hash the cheap-key inputs. MVP: flake.nix and flake.lock.
+/// Hash the key inputs. Currently only available for `flake.nix` and
+/// `flake.lock`.
 ///
-/// Length-prefixed so `flake.nix="a"` + `flake.lock=""` cannot collide with
-/// `flake.nix=""` + `flake.lock="a"`.
+/// Length-prefixed so that `flake.nix="a"` + `flake.lock=""`, for example,
+/// can't collide with `flake.nix=""` + `flake.lock="a"`.
 pub fn input_hash(repo: &Path) -> Result<String> {
     let mut hasher = Sha256::new();
 
@@ -35,6 +37,7 @@ pub fn input_hash(repo: &Path) -> Result<String> {
         .filter(|p| p.extension().is_some_and(|e| e == "nix"))
         .filter(|p| !p.components().any(|c| c.as_os_str() == ".git"))
         .collect();
+
     nix_files.sort();
 
     for path in nix_files {
@@ -48,7 +51,7 @@ pub fn input_hash(repo: &Path) -> Result<String> {
     Ok(hex::encode(hasher.finalize()))
 }
 
-/// Short stable identifier for a repo path; used as the cache filename.
+/// Short stable identifier for a repo path used as the cache filename.
 fn repo_key(repo: &Path) -> String {
     let mut hasher = Sha256::new();
     hasher.update(repo.to_string_lossy().as_bytes());
@@ -94,7 +97,7 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
     eprintln!("frolic: building {}", canon.display());
 
     // `nix print-dev-env --profile` makes Nix create a garbage collection root,
-    // nix-direnv uses this same trick.
+    // just like `nix-direnv` does
     let output = Command::new("nix")
         .arg("print-dev-env")
         .arg("--profile")

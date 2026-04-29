@@ -1,7 +1,7 @@
-//! The index is the daemon's persisted promise: "this repo's bash script lives here."
+//! The index is the daemon's persisted promise: "this repo's Bash script lives here."
 //!
 //! `use_frolic` reads it on every `cd`. The daemon is the only writer and updates
-//! atomically (write-then-rename) so partial states are never visible.
+//! atomically (write-then-rename) so that partial states are never visible.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
@@ -12,11 +12,13 @@ use std::time::SystemTime;
 
 use crate::paths;
 
+const PATH_EXTENSION: &str = "tmp";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Entry {
     /// Absolute path to the cached bash script.
     pub cache_path: PathBuf,
-    /// Sentinel file that we `touch` on rebuild so direnv re-sources.
+    /// Sentinel file that we `touch` on rebuild so that direnv re-sources.
     pub stamp_path: PathBuf,
     /// Hex sha256 of (flake.nix, flake.lock) at build time.
     pub input_hash: String,
@@ -41,7 +43,7 @@ pub fn read() -> Result<Index> {
 pub fn write(idx: &Index) -> Result<()> {
     paths::ensure_dirs()?;
     let path = paths::index_path()?;
-    let tmp = path.with_extension("tmp");
+    let tmp = path.with_extension(PATH_EXTENSION);
     let s = serde_json::to_string_pretty(idx)?;
     fs::write(&tmp, s)?;
     fs::rename(tmp, path)?;

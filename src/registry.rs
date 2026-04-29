@@ -1,6 +1,6 @@
 //! Registry of repos that have been seen by `use_frolic` or registered explicitly.
 //!
-//! Stored as a newline-delimited file at `$XDG_STATE_HOME/frolic/repos` so it is
+//! Stored as a newline-delimited file at `$XDG_STATE_HOME/frolic/repos` to make it
 //! trivial to inspect, edit, or back up.
 
 use anyhow::Result;
@@ -25,7 +25,7 @@ pub fn read() -> Result<BTreeSet<PathBuf>> {
         .collect())
 }
 
-/// Add a repo to the registry. Returns true if it was newly added.
+/// Add a repo to the registry. Returns `true` if it was newly added.
 pub fn add(repo: &Path) -> Result<bool> {
     let canon = canonical(repo);
     let mut set = read()?;
@@ -37,7 +37,7 @@ pub fn add(repo: &Path) -> Result<bool> {
     Ok(true)
 }
 
-/// Remove a repo from the registry. Returns true if it was present.
+/// Remove a repo from the registry. Returns `true` if it was present.
 #[allow(unused)]
 pub fn remove(repo: &Path) -> Result<bool> {
     let canon = canonical(repo);

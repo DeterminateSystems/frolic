@@ -1,4 +1,4 @@
-//! `frolic envrc <path>` — hidden subcommand called by `use_frolic`.
+//! `frolic envrc <path>` is a hidden subcommand called by `use_frolic`.
 //!
 //! Side-effects: registers the repo (idempotent).
 //! Output: prints the absolute cache path on stdout if a cached script exists.
@@ -14,8 +14,8 @@ use crate::{index, registry};
 pub fn run(repo: &Path) -> Result<()> {
     let canon = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
 
-    // Implicit registration. If newly added, nudge the daemon so it starts
-    // watching this repo's flake files immediately.
+    // Implicit registration. If newly added, nudge the daemon so that it
+    // starts watching this repo's flake files immediately.
     if registry::add(&canon)? {
         let _ = Command::new("pkill")
             .args(["-HUP", "-x", "frolicd"])
