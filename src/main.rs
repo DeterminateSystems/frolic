@@ -9,7 +9,6 @@ mod daemon;
 mod envrc;
 mod index;
 mod paths;
-mod register;
 mod registry;
 mod status;
 
@@ -40,15 +39,6 @@ enum Cmd {
     /// On Linux you typically want this under a systemd user unit; on macOS,
     /// a launchd agent. See the README for example unit files.
     Daemon,
-    /// Register a repo so the daemon will watch it.
-    Register {
-        /// Repo path (defaults to current directory).
-        #[arg(default_value = ".")]
-        path: PathBuf,
-        /// Build immediately after registering.
-        #[arg(short, long)]
-        build: bool,
-    },
     Refresh {
         #[arg(short, long, default_value = ".")]
         path: PathBuf,
@@ -77,7 +67,6 @@ fn main() -> Result<()> {
             eprintln!("frolic: cache refreshed; press Enter to load new env");
             Ok(())
         }
-        Cmd::Register { path, build } => register::run(&path, build),
         Cmd::Status => status::run(),
         Cmd::Load { path } => envrc::run(&path),
     }

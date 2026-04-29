@@ -12,6 +12,7 @@ use std::process::Command;
 
 use crate::index::{self, Entry};
 use crate::paths;
+use crate::registry;
 
 /// Hash the cheap-key inputs. MVP: flake.nix and flake.lock.
 ///
@@ -69,6 +70,12 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
         .with_context(|| format!("repo not found: {}", repo.display()))?;
     if !canon.join("flake.nix").exists() {
         return Err(anyhow!("no flake.nix in {}", canon.display()));
+    }
+
+    if registry::add(&canon)? {
+        let _ = Command::new("pkill")
+            .args(["-HUP", "-x", "frolicd"])
+            .status();
     }
 
     let new_hash = input_hash(&canon)?;
