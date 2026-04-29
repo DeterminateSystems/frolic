@@ -15,6 +15,34 @@ use crate::index::{self, Entry};
 use crate::paths;
 use crate::registry;
 
+fn git_root(path: &Path) -> Option<PathBuf> {
+    let out = Command::new("git")
+        .args([
+            "-C",
+            &path.to_string_lossy(),
+            "rev-parse",
+            "--show-toplevel",
+        ])
+        .output()
+        .ok()?;
+    if out.status.success() {
+        let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        Some(PathBuf::from(s))
+    } else {
+        None
+    }
+}
+
+fn flake_ref(canon: &Path) -> String {
+    if let Some(root) = git_root(canon)
+        && root != canon
+    {
+        let rel = canon.strip_prefix(&root).unwrap_or(canon);
+        return format!("path:{}?dir={}", root.display(), rel.display());
+    }
+    format!("path:{}", canon.display())
+}
+
 /// Hash the key inputs. Currently only available for `flake.nix` and
 /// `flake.lock`.
 ///
@@ -102,7 +130,7 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
         .arg("print-dev-env")
         .arg("--profile")
         .arg(&profile_path)
-        .arg(format!("path:{}", canon.display()))
+        .arg(flake_ref(&canon))
         .output()
         .context("failed to invoke `nix print-dev-env`; is nix installed and on PATH?")?;
 
