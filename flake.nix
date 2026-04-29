@@ -51,13 +51,23 @@
             pkgs.rustPlatform.buildRustPackage {
               inherit (meta) name version;
               src = builtins.path {
-                path = ./.;
+                path = self;
               };
               cargoLock.lockFile = ./Cargo.lock;
+
+              meta.mainProgram = meta.name;
             };
         }
       );
 
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
+
+      homeModules = {
+        default = self.homeModules.frolic;
+        frolic = import ./modules/home-manager {
+          inherit (self) packages;
+          direnvLibScript = "${self}/scripts/use-frolic.sh";
+        };
+      };
     };
 }
