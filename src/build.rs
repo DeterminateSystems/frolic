@@ -99,6 +99,7 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
     let canon = repo
         .canonicalize()
         .with_context(|| format!("repo not found: {}", repo.display()))?;
+
     if !canon.join("flake.nix").exists() {
         return Err(anyhow!("no flake.nix in {}", canon.display()));
     }
@@ -141,8 +142,10 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
 
     // Atomic write so a partially flushed file can never be sourced.
     let tmp = cache_path.with_extension("sh.tmp");
+
     write(&tmp, &output.stdout)
         .with_context(|| format!("writing temp cache file at {}", tmp.display()))?;
+
     rename(&tmp, &cache_path)?;
 
     // Touch the stamp file last; that's the signal direnv watches for.
