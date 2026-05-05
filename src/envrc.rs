@@ -6,7 +6,6 @@
 
 use anyhow::Result;
 use std::path::Path;
-use std::process::Command;
 use std::{io::Write, process::exit};
 
 use crate::{index, registry};
@@ -14,13 +13,7 @@ use crate::{index, registry};
 pub fn run(repo: &Path) -> Result<()> {
     let canon = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
 
-    // Implicit registration. If newly added, nudge the daemon so that it
-    // starts watching this repo's flake files immediately.
-    if registry::add(&canon)? {
-        let _ = Command::new("pkill")
-            .args(["-HUP", "-x", "frolicd"])
-            .status();
-    }
+    registry::add(&canon)?;
 
     if let Some(entry) = index::lookup(&canon)?
         && entry.cache_path.exists()

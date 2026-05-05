@@ -44,7 +44,7 @@ pub fn run() -> Result<()> {
     let num_repos = registry::read()?.len();
 
     eprintln!(
-        "frolicd: watching {} flake {} across {} {}",
+        "frolic daemon: watching {} flake {} across {} {}",
         num_watched,
         if num_watched > 1 { "files" } else { "file" },
         num_repos,
@@ -56,20 +56,24 @@ pub fn run() -> Result<()> {
             Event::Changed(path) => {
                 let repos = registry::read()?;
                 if let Some(repo) = repo_owning(&path, &repos) {
-                    eprintln!("frolicd: change in {}, rebuilding", repo.display());
+                    eprintln!("frolic daemon: change in {}, rebuilding", repo.display());
                     if let Err(e) = build::build(&repo, true) {
-                        eprintln!("frolicd: rebuild of {} failed: {:#}", repo.display(), e);
+                        eprintln!(
+                            "frolic daemon: rebuild of {} failed: {:#}",
+                            repo.display(),
+                            e
+                        );
                     }
                 }
             }
             Event::Rescan => {
-                eprintln!("frolicd: rescanning registry");
+                eprintln!("frolic daemon: rescanning registry");
                 if let Err(e) = sync_repos(&mut debouncer, &mut watched) {
-                    eprintln!("frolicd: rescan failed: {:#}", e);
+                    eprintln!("frolic daemon: rescan failed: {:#}", e);
                 }
             }
             Event::Shutdown => {
-                eprintln!("frolicd: shutting down");
+                eprintln!("frolic daemon: shutting down");
                 break;
             }
         }
@@ -118,7 +122,7 @@ fn sync_repos(
     for repo in &repos {
         if !repo.exists() {
             eprintln!(
-                "frolicd: skipping {}: directory does not exist",
+                "frolic daemon: skipping {}: directory does not exist",
                 repo.display()
             );
             continue;
@@ -132,13 +136,13 @@ fn sync_repos(
                     Ok(()) => {
                         watched.insert(p);
                     }
-                    Err(e) => eprintln!("frolicd: cannot watch {}: {}", p.display(), e),
+                    Err(e) => eprintln!("frolic daemon: cannot watch {}: {}", p.display(), e),
                 }
             }
         }
         if let Err(e) = build::build(repo, false) {
             eprintln!(
-                "frolicd: initial build of {} skipped: {:#}",
+                "frolic daemon: initial build of {} skipped: {:#}",
                 repo.display(),
                 e
             );

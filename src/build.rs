@@ -103,11 +103,7 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
         return Err(anyhow!("no flake.nix in {}", canon.display()));
     }
 
-    if registry::add(&canon)? {
-        let _ = Command::new("pkill")
-            .args(["-HUP", "-x", "frolicd"])
-            .status();
-    }
+    registry::add(&canon)?;
 
     let new_hash = input_hash(&canon)?;
 

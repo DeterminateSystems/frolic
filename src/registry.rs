@@ -26,15 +26,14 @@ pub fn read() -> Result<BTreeSet<PathBuf>> {
 }
 
 /// Add a repo to the registry. Returns `true` if it was newly added.
-pub fn add(repo: &Path) -> Result<bool> {
+pub fn add(repo: &Path) -> Result<()> {
     let canon = canonical(repo);
     let mut set = read()?;
-    if set.contains(&canon) {
-        return Ok(false);
+    if !set.contains(&canon) {
+        set.insert(canon);
+        write(&set)?;
     }
-    set.insert(canon);
-    write(&set)?;
-    Ok(true)
+    Ok(())
 }
 
 /// Remove a repo from the registry. Returns `true` if it was present.
