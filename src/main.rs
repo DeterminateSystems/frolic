@@ -1,6 +1,5 @@
 use anyhow::Result;
 use clap::Parser;
-use std::path::PathBuf;
 
 mod build;
 mod paths;
@@ -12,9 +11,6 @@ mod paths;
     about = "❄️⚡ Materialize Nix dev shell scripts for lightning-fast direnv switches"
 )]
 struct Cli {
-    /// Flake path (defaults to current directory)
-    #[arg(default_value = ".")]
-    path: PathBuf,
     /// devShell output to build (defaults to the flake's default devShell)
     #[arg(default_value = "default")]
     shell: String,
@@ -22,5 +18,5 @@ struct Cli {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    build::build(&cli.path, &cli.shell)
+    build::build(&cli.shell)
 }

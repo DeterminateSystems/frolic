@@ -35,10 +35,12 @@ fn flake_ref(canon: &Path, shell: &str) -> String {
     format!("{}#{}", base, shell)
 }
 
-pub fn build(repo: &Path, shell: &str) -> Result<()> {
-    let canon = repo
+pub fn build(shell: &str) -> Result<()> {
+    let pwd = Path::new(".");
+
+    let canon = pwd
         .canonicalize()
-        .with_context(|| format!("repo not found: {}", repo.display()))?;
+        .with_context(|| format!("repo not found: {}", pwd.display()))?;
 
     if !canon.join("flake.nix").exists() {
         return Err(anyhow!("no flake.nix in {}", canon.display()));

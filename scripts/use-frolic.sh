@@ -6,10 +6,9 @@ use_frolic() {
     return
   fi
 
-  local name="${1:-}"
-  local suffix="${name:+-${name}}"
-  local cache=".direnv/frolic${suffix}.sh"
-  local stamp=".direnv/frolic${suffix}.stamp"
+  local shell="${1:-default}"
+  local cache=".direnv/frolic-${shell}.sh"
+  local stamp=".direnv/frolic-${shell}.stamp"
 
   if [[ -f "$cache" ]]; then
     [[ -f "$stamp" ]] && watch_file "$stamp"
@@ -17,9 +16,7 @@ use_frolic() {
     source "$cache"
   else
     log_status "frolic: cold path (cache missing)"
-    local args=()
-    [[ -n "$name" ]] && args+=(--shell "$name")
-    if frolic "${args[@]}"; then
+    if frolic "$shell"; then
       watch_file "$stamp"
       source "$cache"
     fi
