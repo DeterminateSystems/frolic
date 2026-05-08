@@ -14,7 +14,10 @@ use_frolic() {
     log_status "frolic: using cached dev shell"
     source "$cache"
   else
-    log_error "frolic: cold path (cache missing or stale)"
-    frolic build
+    log_status "frolic: cold path (cache missing)"
+    if frolic build; then
+      watch_file "$stamp"
+      source "$cache"
+    fi
   fi
 }
