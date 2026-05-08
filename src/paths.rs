@@ -1,5 +1,8 @@
 use anyhow::Result;
-use std::{fs::create_dir_all, path::{Path, PathBuf}};
+use std::{
+    fs::create_dir_all,
+    path::{Path, PathBuf},
+};
 
 pub fn direnv_dir(repo: &Path) -> PathBuf {
     repo.join(".direnv")

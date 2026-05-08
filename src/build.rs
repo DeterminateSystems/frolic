@@ -7,7 +7,12 @@ use crate::paths;
 
 fn git_root(path: &Path) -> Option<PathBuf> {
     let out = Command::new("git")
-        .args(["-C", &path.to_string_lossy(), "rev-parse", "--show-toplevel"])
+        .args([
+            "-C",
+            &path.to_string_lossy(),
+            "rev-parse",
+            "--show-toplevel",
+        ])
         .output()
         .ok()?;
     if out.status.success() {
