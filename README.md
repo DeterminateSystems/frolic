@@ -34,15 +34,6 @@ frolic build /path/to/flake
 
 If you add the `use frolic` directive to the `.envrc` in that flake and `cd` in, the required Bash script will already be built, indexed, and directly runnable.
 
-Another option is to run the Frolic daemon, which keeps a registry of all known projects:
-
-```shell
-frolic daemon
-```
-
-With the daemon running, Bash scripts for dev shells are automatically materialized and indexed.
-Flakes are automatically registered when you apply a `use frolic` directive or run `frolic build`.
-
 If you ever need to force-rebuild/index a Bash script:
 
 ```shell
@@ -56,4 +47,3 @@ In its current form, Frolic only works with the `default` dev shell output in fl
 [cache]: https://docs.determinate.systems/flakehub
 [direnv]: https://direnv.net
 [resolved-store-paths]: https://docs.determinate.systems/flakehub/store-paths
-

@@ -13,7 +13,6 @@ use crate::{
 };
 
 mod build;
-mod daemon;
 mod envrc;
 mod index;
 mod paths;
@@ -48,11 +47,6 @@ enum Cmd {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
-    /// Run the file-watcher daemon in the foreground
-    ///
-    /// On Linux you typically want this under a systemd user unit; on macOS,
-    /// you want a launchd agent.
-    Daemon,
     /// Force-rebuild the cached dev shell script, bypassing the hash check.
     Refresh {
         #[arg(short, long, default_value = ".")]
@@ -113,7 +107,6 @@ fn main() -> Result<()> {
             build::build(&path, false)?;
             Ok(())
         }
-        Cmd::Daemon => daemon::run(),
         Cmd::Refresh { path } => {
             build::build(&path, true)?;
             eprintln!("frolic: cache refreshed; press Enter to load new env");
