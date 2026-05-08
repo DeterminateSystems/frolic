@@ -23,12 +23,15 @@ enum Cmd {
         /// Flake path (defaults to current directory)
         #[arg(default_value = ".")]
         path: PathBuf,
+        /// devShell output to build (defaults to the flake's default devShell)
+        #[arg(long)]
+        shell: Option<String>,
     },
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Build { path } => build::build(&path),
+        Cmd::Build { path, shell } => build::build(&path, shell.as_deref()),
     }
 }

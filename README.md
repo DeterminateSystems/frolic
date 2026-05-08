@@ -42,7 +42,8 @@ frolic status
 
 ## Limitations
 
-In its current form, Frolic only works with the `default` dev shell output in flakes and only watches `flake.nix` and `flake.lock`.
+Frolic is (hopefully) still early in its life, and in its current form it requires that your run `frolic build` any time you change your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
+A future version might make this a bit more ✨ magical ✨.
 
 [cache]: https://docs.determinate.systems/flakehub
 [direnv]: https://direnv.net

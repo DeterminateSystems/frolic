@@ -23,17 +23,22 @@ fn git_root(path: &Path) -> Option<PathBuf> {
     }
 }
 
-fn flake_ref(canon: &Path) -> String {
-    if let Some(root) = git_root(canon)
+fn flake_ref(canon: &Path, shell: Option<&str>) -> String {
+    let base = if let Some(root) = git_root(canon)
         && root != canon
     {
         let rel = canon.strip_prefix(&root).unwrap_or(canon);
-        return format!("path:{}?dir={}", root.display(), rel.display());
+        format!("path:{}?dir={}", root.display(), rel.display())
+    } else {
+        format!("path:{}", canon.display())
+    };
+    match shell {
+        Some(name) => format!("{}#{}", base, name),
+        None => base,
     }
-    format!("path:{}", canon.display())
 }
 
-pub fn build(repo: &Path) -> Result<()> {
+pub fn build(repo: &Path, shell: Option<&str>) -> Result<()> {
     let canon = repo
         .canonicalize()
         .with_context(|| format!("repo not found: {}", repo.display()))?;
@@ -45,9 +50,18 @@ pub fn build(repo: &Path) -> Result<()> {
     paths::ensure_direnv(&canon)?;
 
     let direnv = paths::direnv_dir(&canon);
-    let cache_path = direnv.join("frolic.sh");
-    let stamp_path = direnv.join("frolic.stamp");
-    let profile_path = direnv.join("frolic-profile");
+    let (cache_path, stamp_path, profile_path) = match shell {
+        Some(name) => (
+            direnv.join(format!("frolic-{}.sh", name)),
+            direnv.join(format!("frolic-{}.stamp", name)),
+            direnv.join(format!("frolic-{}-profile", name)),
+        ),
+        None => (
+            direnv.join("frolic.sh"),
+            direnv.join("frolic.stamp"),
+            direnv.join("frolic-profile"),
+        ),
+    };
 
     eprintln!("frolic: building {}", canon.display());
 
@@ -55,7 +69,7 @@ pub fn build(repo: &Path) -> Result<()> {
         .arg("print-dev-env")
         .arg("--profile")
         .arg(&profile_path)
-        .arg(flake_ref(&canon))
+        .arg(flake_ref(&canon, shell))
         .output()
         .context("failed to invoke `nix print-dev-env`; is nix installed and on PATH?")?;
 
