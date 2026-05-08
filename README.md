@@ -1,6 +1,6 @@
 # 🐇 Frolic
 
-**Frolic** is a tool for materializing Nix dev shell scripts for lightning-fast [direnv] switches.
+**Frolic** is a tool for materializing [Nix] dev shell scripts for lightning-fast [direnv] switches.
 
 Using direnv and Nix development environments together is a magical combination but can sometimes be suboptimally slow due to Nix evaluation time, especially in larger repos.
 Frolic provides a solution to this problem by building the Bash scripts for your dev shells, keeping the paths to those scripts in a JSON index, and running those scripts directly when you `cd` into a flake's directory.
@@ -46,4 +46,5 @@ In its current form, Frolic only works with the `default` dev shell output in fl
 
 [cache]: https://docs.determinate.systems/flakehub
 [direnv]: https://direnv.net
+[nix]: https://zero-to-nix.com
 [resolved-store-paths]: https://docs.determinate.systems/flakehub/store-paths

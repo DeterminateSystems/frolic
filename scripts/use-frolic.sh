@@ -10,12 +10,13 @@ use_frolic() {
 
   watch_file flake.nix flake.lock
 
-  local cache
-  if cache=$(frolic load 2>/dev/null) && [[ -n "$cache" && -f "$cache" ]]; then
-    local stamp="${cache%.sh}.stamp"
+  local cache=".direnv/frolic.sh"
+  local stamp=".direnv/frolic.stamp"
+
+  if [[ -f "$cache" ]]; then
     [[ -f "$stamp" ]] && watch_file "$stamp"
     log_status "frolic: using cached dev shell"
-    source "${cache}"
+    source "$cache"
   else
     log_error "frolic: cold path (cache missing or stale)"
     frolic build

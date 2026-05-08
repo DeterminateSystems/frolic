@@ -7,24 +7,8 @@ edition = "2024"
 anyhow = { version = "1.0.102", default-features = false }
 clap = { version = "4.6.1", default-features = false, features = [
   "derive",
-  "env",
   "help",
   "std",
   "suggestions",
   "usage",
 ] }
-dirs = { version = "6.0.0", default-features = false }
-hex = { version = "0.4.3", default-features = false }
-notify = { version = "8.2.0", default-features = false }
-notify-debouncer-mini = { version = "0.7.0", default-features = false }
-serde = { version = "1.0.228", default-features = false, features = [
-  "derive",
-  "std",
-] }
-serde_json = { version = "1.0.149", default-features = false, features = [
-  "std",
-] }
-sha2 = { version = "0.11.0", default-features = false }
-sha256 = { version = "1.6.0", default-features = false }
-signal-hook = { version = "0.4.4", default-features = false, features = ["iterator"] }
-walkdir = { version = "2.5.0", default-features = false }
