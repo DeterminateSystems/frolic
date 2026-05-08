@@ -16,11 +16,11 @@ struct Cli {
     #[arg(default_value = ".")]
     path: PathBuf,
     /// devShell output to build (defaults to the flake's default devShell)
-    #[arg(long)]
-    shell: Option<String>,
+    #[arg(default_value = "default")]
+    shell: String,
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    build::build(&cli.path, cli.shell.as_deref())
+    build::build(&cli.path, &cli.shell)
 }

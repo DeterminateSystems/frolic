@@ -23,7 +23,7 @@ fn git_root(path: &Path) -> Option<PathBuf> {
     }
 }
 
-fn flake_ref(canon: &Path, shell: Option<&str>) -> String {
+fn flake_ref(canon: &Path, shell: &str) -> String {
     let base = if let Some(root) = git_root(canon)
         && root != canon
     {
@@ -32,13 +32,10 @@ fn flake_ref(canon: &Path, shell: Option<&str>) -> String {
     } else {
         format!("path:{}", canon.display())
     };
-    match shell {
-        Some(name) => format!("{}#{}", base, name),
-        None => base,
-    }
+    format!("{}#{}", base, shell)
 }
 
-pub fn build(repo: &Path, shell: Option<&str>) -> Result<()> {
+pub fn build(repo: &Path, shell: &str) -> Result<()> {
     let canon = repo
         .canonicalize()
         .with_context(|| format!("repo not found: {}", repo.display()))?;
@@ -50,18 +47,11 @@ pub fn build(repo: &Path, shell: Option<&str>) -> Result<()> {
     paths::ensure_direnv(&canon)?;
 
     let direnv = paths::direnv_dir(&canon);
-    let (cache_path, stamp_path, profile_path) = match shell {
-        Some(name) => (
-            direnv.join(format!("frolic-{}.sh", name)),
-            direnv.join(format!("frolic-{}.stamp", name)),
-            direnv.join(format!("frolic-{}-profile", name)),
-        ),
-        None => (
-            direnv.join("frolic.sh"),
-            direnv.join("frolic.stamp"),
-            direnv.join("frolic-profile"),
-        ),
-    };
+    let (cache_path, stamp_path, profile_path) = (
+        direnv.join(format!("frolic-{}.sh", shell)),
+        direnv.join(format!("frolic-{}.stamp", shell)),
+        direnv.join(format!("frolic-{}-profile", shell)),
+    );
 
     eprintln!("frolic: building {}", canon.display());
 

@@ -27,9 +27,21 @@ With this directive in place, any time you `cd` into the flake's directory, dire
 
 If you add the `use frolic` directive to the `.envrc` in that flake and `cd` in, the required Bash script will already be built, stored in `.direnv`, and directly runnable.
 
+By default, `use frolic` works with the `default` dev shell output, but you can specify a different one:
+
+```shell
+use frolic ci
+```
+
 ## Limitations
 
 Frolic is (hopefully) still early in its life, and in its current form it requires that you run `frolic` any time you change your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
+If you want to load a dev shell that isn't `default`, you need to specify that:
+
+```shell
+frolic ci
+```
+
 A future version might make this a bit more ✨ magical ✨.
 
 [cache]: https://docs.determinate.systems/flakehub

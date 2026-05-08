@@ -52,7 +52,7 @@
           };
 
           ci = pkgs.mkShell {
-            packages = [ pkgs.ponysay ];
+            packages = [ pkgs.ffmpeg ];
           };
         }
       );
