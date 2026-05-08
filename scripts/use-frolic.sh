@@ -17,9 +17,9 @@ use_frolic() {
     source "$cache"
   else
     log_status "frolic: cold path (cache missing)"
-    local build_args=()
-    [[ -n "$name" ]] && build_args+=(--shell "$name")
-    if frolic build "${build_args[@]}"; then
+    local args=()
+    [[ -n "$name" ]] && args+=(--shell "$name")
+    if frolic "${args[@]}"; then
       watch_file "$stamp"
       source "$cache"
     fi

@@ -24,25 +24,12 @@ use frolic
 ```
 
 With this directive in place, any time you `cd` into the flake's directory, direnv runs the materialized Bash script for the dev shell without Nix needing to evaluate anything, analogous to [resolved store paths][resolved-store-paths] in [FlakeHub Cache][cache] but applied to your local dev shells.
-All of it is backed by a single JSON file at `${XDG_STATE_HOME}/frolic/index.json`.
 
-You can also use Frolic to "pre-warm" a directory using the `build` command:
-
-```shell
-frolic build /path/to/flake
-```
-
-If you add the `use frolic` directive to the `.envrc` in that flake and `cd` in, the required Bash script will already be built, indexed, and directly runnable.
-
-At any time, you can view active local repos:
-
-```shell
-frolic status
-```
+If you add the `use frolic` directive to the `.envrc` in that flake and `cd` in, the required Bash script will already be built, stored in `.direnv`, and directly runnable.
 
 ## Limitations
 
-Frolic is (hopefully) still early in its life, and in its current form it requires that your run `frolic build` any time you change your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
+Frolic is (hopefully) still early in its life, and in its current form it requires that you run `frolic` any time you change your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
 A future version might make this a bit more ✨ magical ✨.
 
 [cache]: https://docs.determinate.systems/flakehub
