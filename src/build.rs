@@ -95,7 +95,7 @@ pub fn cache_paths(repo: &Path) -> Result<(PathBuf, PathBuf, PathBuf)> {
     Ok((cache_path, stamp_path, profile_path))
 }
 
-pub fn build(repo: &Path, force: bool) -> Result<Entry> {
+pub fn build(repo: &Path) -> Result<Entry> {
     let canon = repo
         .canonicalize()
         .with_context(|| format!("repo not found: {}", repo.display()))?;
@@ -107,14 +107,6 @@ pub fn build(repo: &Path, force: bool) -> Result<Entry> {
     registry::add(&canon)?;
 
     let new_hash = input_hash(&canon)?;
-
-    if !force
-        && let Some(existing) = index::lookup(&canon)?
-        && existing.input_hash == new_hash
-        && existing.cache_path.exists()
-    {
-        return Ok(existing);
-    }
 
     paths::ensure_dirs()?;
     let (cache_path, stamp_path, profile_path) = cache_paths(&canon)?;
