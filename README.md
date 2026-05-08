@@ -34,6 +34,12 @@ frolic build /path/to/flake
 
 If you add the `use frolic` directive to the `.envrc` in that flake and `cd` in, the required Bash script will already be built, indexed, and directly runnable.
 
+At any time, you can view active local repos:
+
+```shell
+frolic status
+```
+
 ## Limitations
 
 In its current form, Frolic only works with the `default` dev shell output in flakes and only watches `flake.nix` and `flake.lock`.
