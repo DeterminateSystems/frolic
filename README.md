@@ -3,7 +3,7 @@
 **Frolic** is a tool for materializing [Nix] dev shell scripts for lightning-fast [direnv] switches.
 
 Using direnv and Nix development environments together is a magical combination but can sometimes be suboptimally slow due to Nix evaluation time, especially in larger repos.
-Frolic provides a solution to this problem by building the Bash scripts for your dev shells, keeping the paths to those scripts in a JSON index, and running those scripts directly when you `cd` into a flake's directory.
+Frolic provides a solution to this problem by building the Bash scripts for your dev shells, copying those scripts into the `.direnv` directory, and then running those scripts directly when you `cd` into a flake's directory.
 
 To get started, install the CLI:
 
