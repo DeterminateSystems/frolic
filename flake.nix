@@ -15,18 +15,37 @@
       ];
 
       forEachSupportedSystem =
-        f: lib.genAttrs supportedSystems (system: f { pkgs = import nixpkgs { inherit system; }; });
+        f:
+        lib.genAttrs supportedSystems (
+          system:
+          f {
+            inherit system;
+            pkgs = import nixpkgs { inherit system; };
+          }
+        );
     in
     {
       devShells = forEachSupportedSystem (
-        { pkgs }:
+        { pkgs, ... }:
         {
-          default = pkgs.mkShell {
+          default = pkgs.mkShellNoCC {
             packages = with pkgs; [ shellcheck ];
           };
         }
       );
 
-      formatter = forEachSupportedSystem ({ pkgs }: pkgs.nixfmt);
+      packages = forEachSupportedSystem (
+        { pkgs, system }:
+        {
+          default = self.packages.${system}.frolic;
+          frolic = pkgs.writeShellApplication {
+            name = "frolic";
+            runtimeInputs = with pkgs; [ git ];
+            text = builtins.readFile ./frolic.sh;
+          };
+        }
+      );
+
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
     };
 }

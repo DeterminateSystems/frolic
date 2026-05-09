@@ -1,48 +1,33 @@
-#!/usr/bin/env bash
+shell="${1:-default}"
+cache=".direnv/frolic-${shell}.sh"
+stamp=".direnv/frolic-${shell}.stamp"
+profile=".direnv/frolic-${shell}-profile"
 
-frolic() {
-  local shell="${1:-default}"
-  local cache=".direnv/frolic-${shell}.sh"
-  local stamp=".direnv/frolic-${shell}.stamp"
-  local profile=".direnv/frolic-${shell}-profile"
+if [[ ! -f "flake.nix" ]]; then
+  echo "frolic: no flake.nix in $PWD" >&2
+  exit 1
+fi
 
-  if [[ -f "$cache" ]]; then
-    [[ -f "$stamp" ]] && watch_file "$stamp"
-    log_status "frolic: using cached dev shell"
-    # shellcheck disable=SC1090
-    source "${cache}"
-    return
-  fi
+echo "frolic: building ${shell}..." >&2
 
-  if [[ ! -f "flake.nix" ]]; then
-    log_status "frolic: no flake.nix in $PWD"
-    return 1
-  fi
+canon=$(pwd -P)
+git_root=$(git -C "$canon" rev-parse --show-toplevel 2>/dev/null || true)
 
-  log_status "frolic: building..."
+if [[ -n "$git_root" && "$git_root" != "$canon" ]]; then
+  flake_ref="path:${git_root}?dir=${canon#"$git_root/"}#${shell}"
+else
+  flake_ref="path:${canon}#${shell}"
+fi
 
-  local canon git_root flake_ref
-  canon=$(pwd -P)
-  git_root=$(git -C "$canon" rev-parse --show-toplevel 2>/dev/null)
+mkdir -p .direnv
 
-  if [[ -n "$git_root" && "$git_root" != "$canon" ]]; then
-    flake_ref="path:${git_root}?dir=${canon#"$git_root/"}#${shell}"
-  else
-    flake_ref="path:${canon}#${shell}"
-  fi
-
-  mkdir -p .direnv
-
-  local tmp="${cache}.tmp"
-  if nix print-dev-env --profile "$profile" "$flake_ref" > "$tmp"; then
-    mv "$tmp" "$cache"
-    touch "$stamp"
-    watch_file "$stamp"
-    # shellcheck disable=SC1090
-    source "$cache"
-  else
-    rm -f "$tmp"
-    log_status "frolic: nix print-dev-env failed"
-    return 1
-  fi
-}
+tmp="${cache}.tmp"
+if nix print-dev-env --profile "$profile" "$flake_ref" > "$tmp"; then
+  mv "$tmp" "$cache"
+  touch "$stamp"
+  echo "frolic: cached -> $cache" >&2
+else
+  rm -f "$tmp"
+  echo "frolic: nix print-dev-env failed" >&2
+  exit 1
+fi
