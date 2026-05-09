@@ -5,16 +5,10 @@
 Using direnv and Nix development environments together is a magical combination but can sometimes be suboptimally slow due to Nix evaluation time, especially in larger repos.
 Frolic provides a solution to this problem by building the Bash scripts for your dev shells, copying those scripts into the `.direnv` directory, and then running those scripts directly when you `cd` into a flake's directory.
 
-To get started, install the CLI:
+To get started, make direnv aware of the [`use-frolic.sh`](./scripts/use-frolic.sh) script by copying it into a directory that direnv is aware of:
 
 ```shell
-nix profile add "https://flakehub.com/f/DeterminateSystems/frolic/0.1"
-```
-
-Then make direnv aware of the [`use-frolic.sh`](./scripts/use-frolic.sh) script, potentially by copying it into a directory that direnv is aware of:
-
-```shell
-cp ./scripts/use-frolic.sh "${XDG_CONFIG_HOME}/direnv/lib"
+cp ./frolic.sh "${XDG_CONFIG_HOME}/direnv/lib"
 ```
 
 Now you can add the `use frolic` directive to your `.envrc` files, potentially replacing `use flake` directives:
@@ -43,11 +37,17 @@ use frolic db
 
 ## Limitations
 
-Frolic is (hopefully) still early in its life, and in its current form it requires that you run `frolic` any time you change something about your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
-If you want to load a dev shell that isn't `default`, you need to specify that:
+Frolic is (hopefully) still early in its life, and in its current form it requires that you manually invalidate the cache any time you change something about your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
+Delete the relevant cache file and re-enter the directory or run `direnv reload` to trigger a rebuild:
 
 ```shell
-frolic ci
+rm .direnv/frolic-default.sh
+```
+
+Or for a named shell:
+
+```shell
+rm .direnv/frolic-ci.sh
 ```
 
 A future version might make this a bit more ✨ magical ✨.
