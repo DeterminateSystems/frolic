@@ -13,8 +13,13 @@ frolic() {
     return
   fi
 
+  if ! has frolic; then
+    log_error "frolic: 'frolic' executable not found on PATH"
+    return 1
+  fi
+
   log_status "frolic: cold path (cache missing)"
-  if frolic "$shell"; then
+  if command frolic "$shell"; then
     watch_file "$stamp"
     # shellcheck disable=SC1090
     source "$cache"
