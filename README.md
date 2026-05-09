@@ -33,9 +33,17 @@ By default, `use frolic` works with the `default` dev shell output, but you can 
 use frolic ci
 ```
 
+You can also load multiple shells:
+
+```shell
+use frolic
+use frolic web
+use frolic db
+```
+
 ## Limitations
 
-Frolic is (hopefully) still early in its life, and in its current form it requires that you run `frolic` any time you change your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
+Frolic is (hopefully) still early in its life, and in its current form it requires that you run `frolic` any time you change something about your dev shell, for example if you add a new package to `packages` or update an environment variable in `env`.
 If you want to load a dev shell that isn't `default`, you need to specify that:
 
 ```shell
