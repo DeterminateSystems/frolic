@@ -8,7 +8,7 @@ Frolic provides a solution to this problem by building the Bash scripts for your
 To get started, install the CLI:
 
 ```shell
-nix profile add
+nix profile add "https://flakehub.com/f/DeterminateSystems/frolic/0.1"
 ```
 
 Then make direnv aware of the [`use-frolic.sh`](./scripts/use-frolic.sh) script, potentially by copying it into a directory that direnv is aware of:
