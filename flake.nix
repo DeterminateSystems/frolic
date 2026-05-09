@@ -46,6 +46,13 @@
         }
       );
 
+      homeModules = {
+        default = self.homeModules.frolic;
+        frolic = import ./modules/home-manager {
+          inherit (self) packages;
+        };
+      };
+
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
     };
 }
