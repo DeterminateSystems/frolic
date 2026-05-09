@@ -21,13 +21,16 @@ fi
 
 mkdir -p .direnv
 
-tmp="${cache}.tmp"
+tmp="$(mktemp ".direnv/frolic-${shell}.tmp.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+
 if nix print-dev-env --profile "$profile" "$flake_ref" > "$tmp"; then
   mv "$tmp" "$cache"
   touch "$stamp"
   echo "frolic: cached -> $cache" >&2
 else
-  rm -f "$tmp"
   echo "frolic: nix print-dev-env failed" >&2
   exit 1
 fi
+
+trap - EXIT

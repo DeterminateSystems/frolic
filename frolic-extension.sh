@@ -19,9 +19,13 @@ frolic() {
   fi
 
   log_status "frolic: cold path (cache missing)"
+
   if command frolic "$shell"; then
     watch_file "$stamp"
     # shellcheck disable=SC1090
     source "$cache"
+  else
+    log_error "frolic: failed to build shell '${shell}'"
+    return 1
   fi
 }
