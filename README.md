@@ -46,6 +46,17 @@ watch_file flake.nix flake.lock
 frolic
 ```
 
+In some cases, not everyone working on your project will have Frolic set up.
+In that case, you can run Frolic if available or fall back to `use flake`:
+
+```shell
+if declare -f frolic > /dev/null; then
+  frolic
+else
+  use flake
+fi
+```
+
 There's also a [Home Manager][home-manager] module:
 
 ```nix
