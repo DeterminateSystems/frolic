@@ -11,7 +11,7 @@ To get started, install the CLI:
 nix profile add "https://flakehub.com/f/lucperkins/frolic/0.1"
 ```
 
-Then make direnv aware of the [`frolic-extension.sh`](./frolic-extension.sh) script by copying it into a directory that direnv is aware of:
+Then make direnv aware of the [`frolic-extension.sh`](./scripts/frolic-extension.sh) script by copying it into a directory that direnv is aware of:
 
 ```shell
 cp ./scripts/frolic-extension.sh "${XDG_CONFIG_HOME:-$HOME/.config}/direnv/lib"
