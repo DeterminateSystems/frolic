@@ -50,11 +50,7 @@ In some cases, not everyone working on your project will have Frolic set up.
 In that case, you can run Frolic if available or fall back to `use flake`:
 
 ```shell
-if has frolic; then
-  frolic
-else
-  use flake
-fi
+has frolic && frolic || use flake
 ```
 
 There's also a [Home Manager][home-manager] module:
