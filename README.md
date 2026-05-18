@@ -14,7 +14,7 @@ nix profile add "https://flakehub.com/f/lucperkins/frolic/0.1"
 Then make direnv aware of the [`frolic-extension.sh`](./frolic-extension.sh) script by copying it into a directory that direnv is aware of:
 
 ```shell
-cp ./frolic-extension.sh "${XDG_CONFIG_HOME}/direnv/lib"
+cp ./scripts/frolic-extension.sh "${XDG_CONFIG_HOME:-$HOME/.config}/direnv/lib"
 ```
 
 Now you can add the `frolic` directive to your `.envrc` files, potentially replacing any existing `use flake` directives:
@@ -32,7 +32,7 @@ By default, Frolic works with the `default` dev shell output, but you can specif
 frolic <name>
 ```
 
-You can also load multiple shells:
+You can also load multiple dev shell outputs:
 
 ```shell
 frolic ci db web
@@ -52,6 +52,7 @@ There's also a [Home Manager][home-manager] module:
 # flake inputs
 inputs.frolic.url = "https://flakehub.com/f/lucperkins/frolic/0.1";
 
+# home manager configuration
 modules = [
   inputs.frolic.homeModules.default
 ];
