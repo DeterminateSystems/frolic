@@ -50,7 +50,7 @@ In some cases, not everyone working on your project will have Frolic set up.
 In that case, you can run Frolic if available or fall back to `use flake`:
 
 ```shell
-if declare -f frolic > /dev/null; then
+if has frolic; then
   frolic
 else
   use flake
