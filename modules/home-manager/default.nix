@@ -25,6 +25,6 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
 
-    xdg.configFile."direnv/lib/frolic-extension.sh".source = ../../frolic-extension.sh;
+    xdg.configFile."direnv/lib/frolic-extension.sh".source = ../../scripts/frolic-extension.sh;
   };
 }

@@ -41,7 +41,7 @@
           frolic = pkgs.writeShellApplication {
             name = "frolic";
             runtimeInputs = with pkgs; [ git ];
-            text = builtins.readFile ./frolic.sh;
+            text = builtins.readFile ./scripts/frolic.sh;
           };
         }
       );
