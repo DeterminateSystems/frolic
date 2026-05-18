@@ -8,7 +8,7 @@ Frolic provides a solution to this problem by building the Bash scripts for your
 To get started, install the CLI:
 
 ```shell
-nix profile add "https://flakehub.com/f/DeterminateSystems/frolic/0.1"
+nix profile add "https://flakehub.com/f/lucperkins/frolic/0.1"
 ```
 
 Then make direnv aware of the [`frolic-extension.sh`](./frolic-extension.sh) script by copying it into a directory that direnv is aware of:
@@ -38,7 +38,7 @@ You can also load multiple shells:
 frolic ci db web
 ```
 
-To make Frolic auto-update when your flake changes, use direnv's `watch_file` directive:
+To make Frolic auto-update when your flake changes, which we recommend, use direnv's `watch_file` directive:
 
 ```shell
 watch_file flake.nix flake.lock
@@ -46,7 +46,19 @@ watch_file flake.nix flake.lock
 frolic
 ```
 
+There's also a [Home Manager][home-manager] module:
+
+```nix
+# flake inputs
+inputs.frolic.url = "https://flakehub.com/f/lucperkins/frolic/0.1";
+
+modules = [
+  inputs.frolic.homeModules.default
+];
+```
+
 [cache]: https://docs.determinate.systems/flakehub
 [direnv]: https://direnv.net
+[home-manager]: https://github.com/nix-community/home-manager
 [nix]: https://zero-to-nix.com
 [resolved-store-paths]: https://docs.determinate.systems/flakehub/store-paths
