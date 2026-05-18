@@ -35,29 +35,16 @@ frolic <name>
 You can also load multiple shells:
 
 ```shell
-frolic ci
-frolic web
-frolic db
+frolic ci db web
 ```
 
-## Limitations
-
-Frolic is (hopefully) still early in its life, and in its current form it requires that you manually invalidate the cache any time you change something about your dev shell, for example adding a new package to `packages` or updating an environment variable in `env`.
-To trigger a rebuild, run the Frolic CLI:
+To make Frolic auto-update when your flake changes, use direnv's `watch_file` directive:
 
 ```shell
+watch_file flake.nix flake.lock
+
 frolic
 ```
-
-Then either re-enter the directory or run `direnv reload` to trigger a rebuild.
-
-To rebuild a named shell:
-
-```shell
-frolic <name>
-```
-
-A future version might make this a bit more ✨ magical ✨.
 
 [cache]: https://docs.determinate.systems/flakehub
 [direnv]: https://direnv.net

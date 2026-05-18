@@ -40,28 +40,37 @@ _frolic_build() {
 }
 
 frolic() {
-  local shell="${1:-default}"
-  local cache=".direnv/frolic-${shell}.sh"
-  local stamp=".direnv/frolic-${shell}.stamp"
-  local profile=".direnv/frolic-${shell}-profile"
-
-  if [[ -f "$cache" ]]; then
-    if [[ -L "$profile" && ! -e "$profile" ]]; then
-      log_status "frolic: cached store paths were GC'd, rebuilding..."
-      rm -f "$cache" "$stamp"
-      _frolic_build "$shell"
-    elif [[ -f "$stamp" ]] && _frolic_watches_changed "$stamp"; then
-      log_status "frolic: watched files changed, rebuilding..."
-      rm -f "$cache" "$stamp"
-      _frolic_build "$shell"
-    else
-      [[ -f "$stamp" ]] && watch_file "$stamp"
-      log_status "frolic: using cached dev shell"
-      # shellcheck disable=SC1090
-      source "$cache"
-    fi
+  local -a shells
+  if [[ $# -eq 0 ]]; then
+    shells=(default)
   else
-    log_status "frolic: cold path (cache missing)"
-    _frolic_build "$shell"
+    shells=("$@")
   fi
+
+  local shell cache stamp profile
+  for shell in "${shells[@]}"; do
+    cache=".direnv/frolic-${shell}.sh"
+    stamp=".direnv/frolic-${shell}.stamp"
+    profile=".direnv/frolic-${shell}-profile"
+
+    if [[ -f "$cache" ]]; then
+      if [[ -L "$profile" && ! -e "$profile" ]]; then
+        log_status "frolic: ${shell}: cached store paths were GC'd, rebuilding..."
+        rm -f "$cache" "$stamp"
+        _frolic_build "$shell"
+      elif [[ -f "$stamp" ]] && _frolic_watches_changed "$stamp"; then
+        log_status "frolic: ${shell}: watched files changed, rebuilding..."
+        rm -f "$cache" "$stamp"
+        _frolic_build "$shell"
+      else
+        [[ -f "$stamp" ]] && watch_file "$stamp"
+        log_status "frolic: ${shell}: using cached dev shell"
+        # shellcheck disable=SC1090
+        source "$cache"
+      fi
+    else
+      log_status "frolic: ${shell}: cold path (cache missing)"
+      _frolic_build "$shell"
+    fi
+  done
 }
