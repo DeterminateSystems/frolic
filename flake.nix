@@ -40,7 +40,6 @@
           default = self.packages.${system}.frolic;
           frolic = pkgs.writeShellApplication {
             name = "frolic";
-            runtimeInputs = with pkgs; [ git ];
             text = builtins.readFile ./scripts/frolic.sh;
           };
         }

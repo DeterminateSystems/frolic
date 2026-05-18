@@ -14,7 +14,7 @@ _frolic_watches_changed() {
     # shellcheck disable=SC2059
     path=$(printf "$path")
     [[ -f "$path" && "$path" -nt "$stamp" ]] && return 0
-  done < <($direnv show_dump "${DIRENV_WATCHES}")
+  done < <(direnv show_dump "${DIRENV_WATCHES}")
 
   return 1
 }
