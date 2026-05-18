@@ -31,8 +31,6 @@
           default = pkgs.mkShellNoCC {
             packages = with pkgs; [ shellcheck ];
           };
-
-          ci = pkgs.mkShellNoCC { packages = [ pkgs.curl ]; };
         }
       );
 
