@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+direnv_dir="${DIRENV_DIR:-.direnv}"
+direnv_share_dir="${XDG_DATA_HOME:-$HOME/.local/share}/direnv"
+
 _frolic_watches_changed() {
   local stamp="$1"
   [[ -z "${DIRENV_WATCHES:-}" ]] && return 1
@@ -9,8 +12,8 @@ _frolic_watches_changed() {
   while IFS= read -r line; do
     [[ $line =~ $regex ]] || continue
     path="${BASH_REMATCH[1]}"
-    [[ $path == "${XDG_DATA_HOME:-$HOME/.local/share}/direnv/allow/"* ]] && continue
-    [[ $path == "${XDG_DATA_HOME:-$HOME/.local/share}/direnv/deny/"* ]] && continue
+    [[ $path == "${direnv_share_dir}/allow/"* ]] && continue
+    [[ $path == "${direnv_share_dir}/deny/"* ]] && continue
     # shellcheck disable=SC2059
     path=$(printf "$path")
     [[ -f "$path" && "$path" -nt "$stamp" ]] && return 0
@@ -21,8 +24,8 @@ _frolic_watches_changed() {
 
 _frolic_build() {
   local shell="$1"
-  local cache=".direnv/frolic-${shell}.sh"
-  local stamp=".direnv/frolic-${shell}.stamp"
+  local cache="${direnv_dir}/frolic-${shell}.sh"
+  local stamp="${direnv_dir}/frolic-${shell}.stamp"
 
   if ! has frolic; then
     log_error "frolic: 'frolic' executable not found on PATH"
@@ -49,9 +52,9 @@ frolic() {
 
   local shell cache stamp profile
   for shell in "${shells[@]}"; do
-    cache=".direnv/frolic-${shell}.sh"
-    stamp=".direnv/frolic-${shell}.stamp"
-    profile=".direnv/frolic-${shell}-profile"
+    cache="${direnv_dir}/frolic-${shell}.sh"
+    stamp="${direnv_dir}/frolic-${shell}.stamp"
+    profile="${direnv_dir}/frolic-${shell}-profile"
 
     if [[ -f "$cache" ]]; then
       if [[ -L "$profile" && ! -e "$profile" ]]; then
