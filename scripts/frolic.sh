@@ -1,8 +1,7 @@
 shell="${1:-default}"
-direnv_dir="${DIRENV_DIR:-.direnv}"
-cache="${direnv_dir}/frolic-${shell}.sh"
-stamp="${direnv_dir}/frolic-${shell}.stamp"
-profile="${direnv_dir}/frolic-${shell}-profile"
+cache=".direnv/frolic-${shell}.sh"
+stamp=".direnv/frolic-${shell}.stamp"
+profile=".direnv/frolic-${shell}-profile"
 
 if [[ ! -f "flake.nix" ]]; then
   echo "frolic: no flake.nix in $PWD" >&2
@@ -20,9 +19,9 @@ else
   flake_ref="path:${canon}#${shell}"
 fi
 
-mkdir -p "${direnv_dir}"
+mkdir -p .direnv
 
-tmp="$(mktemp "${direnv_dir}/frolic-${shell}.tmp.XXXXXX")"
+tmp="$(mktemp ".direnv/frolic-${shell}.tmp.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
 
 if nix print-dev-env --profile "$profile" "$flake_ref" > "$tmp"; then
