@@ -28,6 +28,10 @@ jobs:
         run: |
           nix develop --command shellcheck ./scripts/frolic-extension.sh
 
+      - name: README Markdown lint
+        run: |
+          nix run https://flakehub.com/f/NixOS/nixpkgs/=0.1.998534#rumdl -- check ./README.md --disable MD013
+
       - uses: DeterminateSystems/flakehub-push@bc463d2a3ce7942e5e3f9ae57fb41964b8eb0bbb # main
         with:
           name: lucperkins/frolic
