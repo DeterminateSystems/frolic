@@ -29,7 +29,7 @@
         { pkgs, ... }:
         {
           default = pkgs.mkShellNoCC {
-            packages = with pkgs; [ shellcheck ];
+            packages = with pkgs; [ rumdl shellcheck ];
           };
         }
       );
