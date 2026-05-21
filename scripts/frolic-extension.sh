@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 _frolic_watches_changed() {
-  local stamp="$1"
+  local cache="$1"
   [[ -z "${DIRENV_WATCHES:-}" ]] && return 1
 
   local line path
@@ -13,7 +13,7 @@ _frolic_watches_changed() {
     [[ $path == "${XDG_DATA_HOME:-$HOME/.local/share}/direnv/deny/"* ]] && continue
     # shellcheck disable=SC2059
     path=$(printf "$path")
-    [[ -f "$path" && "$path" -nt "$stamp" ]] && return 0
+    [[ -f "$path" && "$path" -nt "$cache" ]] && return 0
   done < <(direnv show_dump "${DIRENV_WATCHES}")
 
   return 1
@@ -22,7 +22,6 @@ _frolic_watches_changed() {
 _frolic_build() {
   local shell="$1"
   local cache=".direnv/frolic-${shell}.sh"
-  local stamp=".direnv/frolic-${shell}.stamp"
 
   if ! has frolic; then
     log_error "frolic: 'frolic' executable not found on PATH"
@@ -30,7 +29,7 @@ _frolic_build() {
   fi
 
   if command frolic "$shell"; then
-    watch_file "$stamp"
+    watch_file "$cache"
     # shellcheck disable=SC1090
     source "$cache"
   else
@@ -47,23 +46,22 @@ frolic() {
     shells=("$@")
   fi
 
-  local shell cache stamp profile
+  local shell cache profile
   for shell in "${shells[@]}"; do
     cache=".direnv/frolic-${shell}.sh"
-    stamp=".direnv/frolic-${shell}.stamp"
     profile=".direnv/frolic-${shell}-profile"
 
     if [[ -f "$cache" ]]; then
       if [[ -L "$profile" && ! -e "$profile" ]]; then
         log_status "frolic: ${shell}: cached store paths were GC'd, rebuilding..."
-        rm -f "$cache" "$stamp"
+        rm -f "$cache"
         _frolic_build "$shell"
-      elif [[ -f "$stamp" ]] && _frolic_watches_changed "$stamp"; then
+      elif _frolic_watches_changed "$cache"; then
         log_status "frolic: ${shell}: watched files changed, rebuilding..."
-        rm -f "$cache" "$stamp"
+        rm -f "$cache"
         _frolic_build "$shell"
       else
-        [[ -f "$stamp" ]] && watch_file "$stamp"
+        watch_file "$cache"
         log_status "frolic: ${shell}: using cached dev shell"
         # shellcheck disable=SC1090
         source "$cache"
