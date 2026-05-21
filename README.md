@@ -8,7 +8,7 @@ Frolic provides a solution to this problem by "materializing" the Bash scripts t
 To get started, install the CLI:
 
 ```shell
-nix profile add "https://flakehub.com/f/lucperkins/frolic/0.1"
+nix profile add "https://flakehub.com/f/DeterminateSystems/frolic/0.1"
 ```
 
 Then make direnv aware of the [`frolic-extension.sh`](./scripts/frolic-extension.sh) script by copying it into a directory that direnv is aware of:
@@ -67,7 +67,7 @@ Frolic also offers a [Home Manager][home-manager] module:
 
 ```nix
 # add to your flake inputs
-inputs.frolic.url = "https://flakehub.com/f/lucperkins/frolic/0.1";
+inputs.frolic.url = "https://flakehub.com/f/DeterminateSystems/frolic/0.1";
 
 # add to your Home Manager module list
 modules = [

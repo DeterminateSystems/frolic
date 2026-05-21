@@ -34,7 +34,7 @@ jobs:
 
       - uses: DeterminateSystems/flakehub-push@bc463d2a3ce7942e5e3f9ae57fb41964b8eb0bbb # main
         with:
-          name: lucperkins/frolic
+          name: DeterminateSystems/frolic
           rolling: true
           visibility: public
           include-output-paths: true
