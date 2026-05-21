@@ -59,11 +59,11 @@ frolic() {
       if [[ -L "$profile" && ! -e "$profile" ]]; then
         log_status "frolic: ${shell}: cached store paths were GC'd, rebuilding..."
         rm -f "$script"
-        _frolic_build "$shell"
+        _frolic_build "$shell" || return 1
       elif _frolic_watches_changed "$script"; then
         log_status "frolic: ${shell}: watched files changed, rebuilding..."
         rm -f "$script"
-        _frolic_build "$shell"
+        _frolic_build "$shell" || return 1
       else
         watch_file "$script"
         log_status "frolic: ${shell}: using cached dev shell"
@@ -72,7 +72,7 @@ frolic() {
       fi
     else
       log_status "frolic: ${shell}: cold path (cache missing)"
-      _frolic_build "$shell"
+      _frolic_build "$shell" || return 1
     fi
   done
 }
