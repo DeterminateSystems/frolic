@@ -29,6 +29,10 @@ _frolic_build() {
   fi
 
   if command frolic "$shell"; then
+    if [[ ! -f "$cache" ]]; then
+      log_error "frolic: build succeeded but cache '${cache}' was not created"
+      return 1
+    fi
     watch_file "$cache"
     # shellcheck disable=SC1090
     source "$cache"
