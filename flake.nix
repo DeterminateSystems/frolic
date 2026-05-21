@@ -6,6 +6,8 @@
   outputs =
     { self, ... }@inputs:
     let
+      inherit (inputs.nixpkgs) lib;
+
       supportedSystems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -14,49 +16,41 @@
 
       forEachSupportedSystem =
         f:
-        inputs.nixpkgs.lib.genAttrs supportedSystems (
+        lib.genAttrs supportedSystems (
           system:
           f {
-            pkgs = import inputs.nixpkgs {
-              inherit system;
-            };
+            inherit system;
+            pkgs = import inputs.nixpkgs { inherit system; };
           }
         );
     in
     {
       devShells = forEachSupportedSystem (
-        { pkgs }:
+        { pkgs, ... }:
         {
-          default = pkgs.mkShell {
-            packages = with pkgs; [
-              cargo
-              rustc
-              clippy
-              rustfmt
-              rust-analyzer
-            ];
-
-            env.RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
+          default = pkgs.mkShellNoCC {
+            packages = with pkgs; [ rumdl shellcheck ];
           };
         }
       );
 
       packages = forEachSupportedSystem (
-        { pkgs }:
+        { pkgs, system }:
         {
-          default =
-            let
-              meta = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package;
-            in
-            pkgs.rustPlatform.buildRustPackage {
-              inherit (meta) name version;
-              src = builtins.path {
-                path = ./.;
-              };
-              cargoLock.lockFile = ./Cargo.lock;
-            };
+          default = self.packages.${system}.frolic;
+          frolic = pkgs.writeShellApplication {
+            name = "frolic";
+            text = builtins.readFile ./scripts/frolic.sh;
+          };
         }
       );
+
+      homeModules = {
+        default = self.homeModules.frolic;
+        frolic = import ./modules/home-manager {
+          inherit (self) packages;
+        };
+      };
 
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
     };
