@@ -1,6 +1,5 @@
 shell="${1:-default}"
-cache=".direnv/frolic-${shell}.sh"
-stamp=".direnv/frolic-${shell}.stamp"
+script=".direnv/frolic-${shell}.sh"
 profile=".direnv/frolic-${shell}-profile"
 
 if [[ ! -f "flake.nix" ]]; then
@@ -25,9 +24,9 @@ tmp="$(mktemp ".direnv/frolic-${shell}.tmp.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
 
 if nix print-dev-env --profile "$profile" "$flake_ref" > "$tmp"; then
-  mv "$tmp" "$cache"
-  touch "$stamp"
-  echo "frolic: cached -> $cache" >&2
+  mv "$tmp" "$script"
+  touch "$script"
+  echo "frolic: cached script -> $script" >&2
 else
   echo "frolic: nix print-dev-env failed" >&2
   exit 1
