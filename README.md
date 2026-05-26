@@ -58,7 +58,15 @@ In some cases, not everyone working on your project will have Frolic set up.
 In that case, you can run Frolic if available or fall back to `use flake`:
 
 ```shell
-has frolic && frolic || use flake
+# .envrc
+if has frolic; then frolic; else use flake; fi
+```
+
+This approach is also compatible with specifying multiple dev shells:
+
+```shell
+# .envrc
+if has frolic; then frolic ci db default web; else use flake; fi
 ```
 
 ## Home Manager module
